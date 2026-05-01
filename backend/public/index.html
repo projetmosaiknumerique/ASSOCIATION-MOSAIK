@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENEB Admin</title>
+  <link rel="stylesheet" href="backend/public/styles.css?v=shop8" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <section id="login" class="login-wrap">
+    <div class="login-card">
+      <img src="LOGO%20SENEB.jpeg" class="brand-login" alt="Logo SENEB" />
+      <h1>Connexion Admin</h1>
+      <p>Espace gestion type e-commerce</p>
+      <form id="loginForm">
+        <label class="sr-only" for="username">Identifiant</label>
+        <input id="username" autocomplete="username" placeholder="Identifiant" required />
+        <div class="password-wrap">
+          <label class="sr-only" for="password">Mot de passe</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe" required />
+          <button id="togglePasswordBtn" class="password-toggle" type="button" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false">👁</button>
+        </div>
+        <button id="loginBtn" type="submit">Se connecter</button>
+      </form>
+      <p id="loginError" class="error hidden" role="alert" aria-live="assertive"></p>
+    </div>
+  </section>
+  <div id="appCursor" class="app-cursor hidden" aria-hidden="true"></div>
+  <script src="backend/public/app.js?v=shop8"></script>
+</body>
+</html>

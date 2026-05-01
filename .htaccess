@@ -1,0 +1,11 @@
+RewriteEngine On
+RewriteBase /SENEB-GestionStockMosaik/
+
+RewriteRule ^api/(.*)$ index.php/api/$1 [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^backend/public/(.*)$ backend/public/$1 [L]
+RewriteRule ^ index.php [L,QSA]

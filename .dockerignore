@@ -1,0 +1,8 @@
+.git
+.cursor
+node_modules
+vendor/bin
+backend/vendor/bin
+**/.DS_Store
+**/Thumbs.db
+**/*.log

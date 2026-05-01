@@ -1,0 +1,458 @@
+<!doctype html>
+
+<html lang="fr">
+
+<head>
+
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>SENEB Admin - Dashboard</title>
+
+  <link rel="stylesheet" href="styles.css?v=shop8" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+</head>
+
+<body>
+
+  <section id="app" class="app">
+
+    <header class="topbar">
+
+      <div class="top-left">
+
+        <img src="../../LOGO%20SENEB.jpeg" class="brand-mini" alt="Logo SENEB" />
+
+        <div>
+
+          <h2>SENEB Admin</h2>
+
+          <small id="welcome"></small>
+
+          <div class="session-row">
+
+            <span class="online-dot" title="Admin connecté"></span>
+
+            <span id="sessionTimer" class="session-timer">Session 00:00:00</span>
+
+            <span id="sessionAverage" class="session-timer session-average">Moyenne 00:00:00</span>
+
+          </div>
+
+          <small id="screenTimeSuggestion" class="screen-suggestion">Reduisez votre temps d'ecran pour optimiser votre productivité.</small>
+
+        </div>
+
+      </div>
+
+      <div class="top-right">
+
+        <div class="search-wrap">
+
+          <span class="search-icon">🔎</span>
+
+          <input id="globalSearch" type="search" placeholder="Rechercher produits, clients, fournisseurs, commandes..." aria-label="Recherche globale" />
+
+          <button id="clearSearchBtn" type="button" class="search-clear hidden" title="Effacer">✕</button>
+
+        </div>
+
+        <span id="searchMeta" class="meta" aria-live="polite">0 résultat</span>
+
+        <button id="soundToggleBtn" type="button" title="Activer ou couper les sons">🔔 Sons</button>
+
+        <button id="refreshBtn">🔄 Actualiser</button>
+
+        <button id="logoutBtn">🚪 Déconnexion</button>
+
+      </div>
+
+    </header>
+
+
+
+    <main class="layout">
+
+      <aside class="sidebar">
+
+        <button class="tab active" data-tab="dashboard" type="button">📊 Dashboard</button>
+
+        <button class="tab" data-tab="produits" type="button">🛒 Produits</button>
+
+        <button class="tab" data-tab="clients" type="button">👥 Clients</button>
+
+        <button class="tab" data-tab="fournisseurs" type="button">🚚 Fournisseurs</button>
+
+        <button class="tab" data-tab="commandes" type="button">🧾 Commandes</button>
+
+        <div class="sidebar-divider" role="presentation"></div>
+
+        <p class="sidebar-tools-label">Données</p>
+
+        <button type="button" class="sidebar-tool" id="sidebarPdfBtn">📄 Résumé PDF (téléchargement)</button>
+
+        <button type="button" class="sidebar-tool" id="sidebarCsvBtn">📥 Importer un CSV</button>
+
+      </aside>
+
+
+
+      <section class="content">
+
+        <section id="dashboard" class="panel active">
+
+          <div id="stats" class="stats"></div>
+
+          <div class="grid">
+
+            <article class="card"><h3>Tendance mouvements</h3><canvas id="mvtChart"></canvas></article>
+
+            <article class="card"><h3>État du stock</h3><canvas id="stockChart"></canvas></article>
+
+          </div>
+
+          <div class="grid" style="margin-top:12px">
+
+            <article class="card">
+
+              <h3>Alertes prioritaires</h3>
+
+              <ul id="insightsList"></ul>
+
+            </article>
+
+            <article class="card">
+
+              <h3>Top sorties</h3>
+
+              <ul id="topSortiesList"></ul>
+
+            </article>
+
+          </div>
+
+          <div class="grid" style="margin-top:12px">
+
+            <article class="card">
+
+              <h3>Historique variations stock</h3>
+
+              <ul id="stockHistoryList" class="history-list"></ul>
+
+            </article>
+
+          </div>
+
+        </section>
+
+
+
+        <section id="produits" class="panel">
+
+          <div class="grid">
+
+            <article class="card">
+
+              <h3>Produits</h3>
+
+              <p class="meta">État <strong>réutilisable</strong> : revente normale. État <strong>à recycler</strong> : envoi partenaire selon la catégorie — <strong>Voldalia</strong> (écologique), <strong>Ecomaison</strong> (maison / mobilier), <strong>Voldelia</strong> (autres, ex. frigo, literie).</p>
+
+              <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Réf</th><th>Qté</th><th>Statut stock</th><th>Circuit</th><th>Partenaire recyclage</th><th>Actions</th></tr></thead><tbody id="produitsBody"></tbody></table></div>
+
+            </article>
+
+            <article class="card">
+
+              <h3>Ajouter / Modifier un produit</h3>
+
+              <form id="produitForm" class="form-grid">
+
+                <input id="p_nom" placeholder="Nom produit" required />
+
+                <input id="p_ref" placeholder="Référence" required />
+
+                <input id="p_qte" type="number" placeholder="Quantité" required />
+
+                <input id="p_seuil" type="number" placeholder="Seuil alerte" required />
+
+                <input id="p_prix" type="number" step="0.01" placeholder="Prix vente" required />
+
+                <select id="p_etat_recyclage" title="Réutilisable : revente normale. À recycler : partenaire (Voldalia / Ecomaison / Voldelia) selon la catégorie." required>
+                  <option value="reutilisable">État : réutilisable (revente)</option>
+                  <option value="a_recycler">État : à recycler</option>
+                </select>
+
+                <button type="submit">Enregistrer</button>
+
+                <button id="cancelProduitEdit" class="secondary hidden" type="button">Annuler</button>
+
+              </form>
+
+            </article>
+
+          </div>
+
+        </section>
+
+
+
+        <section id="clients" class="panel">
+
+          <div class="grid">
+
+            <article class="card">
+
+              <h3>Clients</h3>
+
+              <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Email</th><th>Tél</th><th>Ville</th><th>Actions</th></tr></thead><tbody id="clientsBody"></tbody></table></div>
+
+            </article>
+
+            <article class="card">
+
+              <h3>Ajouter / Modifier un client</h3>
+
+              <form id="clientForm" class="form-grid">
+
+                <input id="c_nom" placeholder="Nom" required />
+
+                <input id="c_prenom" placeholder="Prénom" />
+
+                <input id="c_email" type="email" placeholder="Email" />
+
+                <input id="c_tel" placeholder="Téléphone" />
+
+                <input id="c_ent" placeholder="Entreprise" />
+
+                <input id="c_ville" placeholder="Ville" />
+
+                <button type="submit">Enregistrer</button>
+
+                <button id="cancelClientEdit" class="secondary hidden" type="button">Annuler</button>
+
+              </form>
+
+            </article>
+
+          </div>
+
+        </section>
+
+
+
+        <section id="fournisseurs" class="panel">
+
+          <div class="grid">
+
+            <article class="card">
+
+              <h3>Fournisseurs</h3>
+
+              <div class="table-wrap"><table><thead><tr><th>Entreprise</th><th>Contact</th><th>Email</th><th>Ville</th><th>Actions</th></tr></thead><tbody id="fournisseursBody"></tbody></table></div>
+
+            </article>
+
+            <article class="card">
+
+              <h3>Ajouter / Modifier un fournisseur</h3>
+
+              <form id="fournisseurForm" class="form-grid">
+
+                <input id="f_nom" placeholder="Nom entreprise" required />
+
+                <input id="f_cn" placeholder="Nom contact" />
+
+                <input id="f_cp" placeholder="Prénom contact" />
+
+                <input id="f_email" type="email" placeholder="Email" />
+
+                <input id="f_ville" placeholder="Ville" />
+
+                <input id="f_pays" placeholder="Pays" />
+
+                <button type="submit">Enregistrer</button>
+
+                <button id="cancelFournisseurEdit" class="secondary hidden" type="button">Annuler</button>
+
+              </form>
+
+            </article>
+
+          </div>
+
+        </section>
+
+
+
+        <section id="commandes" class="panel">
+
+          <div class="grid">
+
+            <article class="card">
+
+              <h3>Commandes</h3>
+
+              <div class="table-wrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Client</th><th>Qté</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="commandesBody"></tbody></table></div>
+
+            </article>
+
+            <article class="card">
+
+              <h3>Ajouter / Modifier une commande</h3>
+
+              <form id="commandeForm" class="form-grid">
+
+                <input id="o_produit_id" type="number" placeholder="ID produit" required />
+
+                <input id="o_client_id" type="number" placeholder="ID client" required />
+
+                <input id="o_quantite" type="number" placeholder="Quantité" required />
+
+                <select id="o_statut">
+
+                  <option value="en_cours">en_cours</option>
+
+                  <option value="validee">validee</option>
+
+                  <option value="annulee">annulee</option>
+
+                </select>
+
+                <button type="submit">Enregistrer</button>
+
+                <button id="cancelCommandeEdit" class="secondary hidden" type="button">Annuler</button>
+
+              </form>
+
+            </article>
+
+          </div>
+
+        </section>
+
+      </section>
+
+    </main>
+
+  </section>
+
+
+
+  <div class="chat-stack" id="chatStack" aria-live="polite">
+
+  <button id="chatFab" type="button" class="chat-fab pulse" aria-expanded="false" aria-controls="chatWidget" title="Ouvrir l’assistant"><span class="chat-fab-bolt" aria-hidden="true">⚡</span></button>
+
+  <section id="chatWidget" class="chat-widget hidden" role="dialog" aria-modal="true" aria-labelledby="chatWidgetTitle" aria-hidden="true">
+
+    <header class="chat-widget-header">
+
+      <strong id="chatWidgetTitle">🤖 Assistant SENEB</strong>
+
+      <button id="closeChat" type="button" class="chat-close-x" title="Fermer" aria-label="Fermer la fenêtre">✕</button>
+
+    </header>
+
+    <div id="chatBox" class="chat-box"></div>
+
+    <div id="typing" class="typing hidden"><span class="typing-bolt" aria-hidden="true">⚡</span> L’assistant compose une réponse…</div>
+
+    <div class="quick-groups">
+
+      <div class="quick-title">Suggestions</div>
+
+      <div class="quick-row">
+
+        <button type="button" data-q="stock faible">⚠️ Stock faible</button>
+
+        <button type="button" data-q="resume dashboard">📊 Résumé</button>
+
+        <button type="button" data-q="commandes">🛒 Commandes</button>
+
+        <button type="button" data-q="meilleures ventes">🏆 Meilleures ventes</button>
+
+      </div>
+
+      <div class="quick-title">Rubriques</div>
+
+      <div class="quick-row">
+
+        <button type="button" data-q="produits">📦 Produits</button>
+
+        <button type="button" data-q="clients">👥 Clients</button>
+
+        <button type="button" data-q="fournisseurs">🏭 Fournisseurs</button>
+
+        <button type="button" data-q="aide">💡 Aide</button>
+
+      </div>
+
+    </div>
+
+    <form id="chatForm" class="chat-row">
+
+      <input id="chatInput" type="text" autocomplete="off" placeholder="Votre message…" />
+
+      <button type="submit">Envoyer</button>
+
+    </form>
+
+  </section>
+
+  </div>
+
+
+
+  <dialog id="csvDialog" class="csv-dialog">
+
+    <form id="csvDialogForm" method="post" enctype="multipart/form-data">
+
+      <h3 class="csv-dialog-title">Import CSV → base de données</h3>
+
+      <p class="meta csv-dialog-intro">Choisissez la table cible puis le fichier ; les lignes sont insérées (ou mises à jour pour les produits par référence).</p>
+
+      <p class="csv-sample-links">Exemples à télécharger : <a href="samples/exemple-import-produits.csv" download>produits</a> · <a href="samples/exemple-import-clients.csv" download>clients</a> · <a href="samples/exemple-import-fournisseurs.csv" download>fournisseurs</a></p>
+
+      <label class="import-label" for="csvEntity">Table cible</label>
+
+      <select id="csvEntity" name="entity" required>
+
+        <option value="produits">Produits (nom, reference/ref, quantite, seuil_alert, prix_vente)</option>
+
+        <option value="clients">Clients (nom obligatoire + champs optionnels)</option>
+
+        <option value="fournisseurs">Fournisseurs (nom_entreprise ou entreprise obligatoire)</option>
+
+      </select>
+
+      <label class="import-label" for="csvFile">Fichier .csv</label>
+
+      <input id="csvFile" name="file" type="file" accept=".csv,text/csv" required />
+
+      <div class="csv-dialog-actions">
+
+        <button type="button" id="csvDialogCancel" class="secondary">Annuler</button>
+
+        <button type="submit" id="csvSubmitBtn">Injecter dans la base</button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+
+  <div id="toastContainer" class="toasts" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="appCursor" class="app-cursor hidden" aria-hidden="true"></div>
+
+  <script src="app.js?v=shop8"></script>
+
+</body>
+
+</html>
+
+

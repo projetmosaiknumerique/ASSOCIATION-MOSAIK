@@ -1,0 +1,6 @@
+nom,reference,quantite,seuil_alert,prix_vente,etat_recyclage
+Kit peinture murale écologique,TEST-CSV-ECO-001,85,12,24.90,a_recycler
+Table basse style salon mobilier,TEST-CSV-MOB-001,16,4,189.00
+Matelas 160x200 literie,TEST-CSV-LIT-001,24,5,319.99
+Congélateur coffre 200L,TEST-CSV-FRIGO-001,7,2,529.00
+Ampoules LED pack x10,TEST-CSV-LED-001,200,30,8.50

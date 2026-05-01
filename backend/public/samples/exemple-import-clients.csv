@@ -1,0 +1,3 @@
+nom,prenom,email,telephone,entreprise,ville,statut
+Dupont,Marie,marie.dupont@exemple.test,0612345678,SARL Test Import,Lyon,actif
+Martin,Jean,jean.martin@exemple.test,0698765432,,Paris,actif

@@ -1,0 +1,36 @@
+services:
+  seneb-app:
+    container_name: seneb-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8090:80"
+    environment:
+      DB_HOST: seneb-db
+      DB_PORT: 3306
+      DB_NAME: seneb
+      DB_USER: seneb_user
+      DB_PASS: seneb_pass
+      DB_CHARSET: utf8mb4
+    depends_on:
+      - seneb-db
+    restart: unless-stopped
+
+  seneb-db:
+    container_name: seneb-db
+    image: mariadb:11
+    ports:
+      - "3310:3306"
+    environment:
+      MARIADB_DATABASE: seneb
+      MARIADB_USER: seneb_user
+      MARIADB_PASSWORD: seneb_pass
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - seneb_mysql_data:/var/lib/mysql
+      - ./seneb.sql:/docker-entrypoint-initdb.d/01-seneb.sql:ro
+    restart: unless-stopped
+
+volumes:
+  seneb_mysql_data:
